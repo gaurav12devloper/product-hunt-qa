@@ -1,36 +1,36 @@
 # Test strategy: Product Hunt
 
-**The product's value is trust in its ranking.** Makers launch here because votes are believed to be fair. As the only QA engineer, I would spend my time where a failure breaks that trust, and accept risk elsewhere.
+**Product Hunt's most important value is trust in its ranking.** If people stop believing the votes, makers have less reason to launch. As the only QA engineer, I test first where a failure would break that trust.
 
-## Priorities, highest risk first
+## Priorities
 
-| # | Risk | Why it matters | How I cover it |
+| # | Risk | Automated now | Next step |
 |---|---|---|---|
-| 1 | Votes counted wrongly, or without an account | Damages the core promise; hard to repair | E2E on the signed-out gate; vote integrity tests in staging |
-| 2 | Auth and permission gaps | Exposes accounts and private data | API tests for missing and invalid tokens; scopes next |
-| 3 | Discovery breaks | Every visitor uses it | E2E on homepage, leaderboard, search |
-| 4 | API contract changes unnoticed | Breaks third-party apps | Typed API tests on shape, paging, ordering |
-| 5 | Bad URLs handled wrongly | Search engines index wrong pages | E2E on 404s and invalid dates |
+| 1 | Votes or ranking are wrong or manipulated | Signed-out click sends no vote | Staging: one vote per account, undo, rank order |
+| 2 | Someone reads or changes what they should not | API rejects missing and invalid tokens | Token scopes, editing another maker's launch |
+| 3 | Visitors cannot find or open launches | Homepage, leaderboard, search | Mobile viewport |
+| 4 | Makers cannot launch | Submission requires login | Submit and edit in staging |
+| 5 | API changes break other apps | Response shape, paging, sorting | Page-size limits, schema comparison |
+| 6 | Bad URLs show wrong pages | Unknown product, impossible date | More dates in unit tests |
 
 ## Where each check belongs
 
-- **Unit and integration (developers, most tests):** ranking rules, dates, vote de-duplication.
-- **API (QA and developers):** contracts, permissions, paging. Faster and more stable than E2E, so preferred.
-- **E2E (QA, few tests):** only journeys that need a real browser.
-- **Manual (QA, each release):** new features, abuse cases, accessibility. These need judgement.
-- **Security:** access checks run in the API suite; headers, cookies and data exposure are reviewed each release.
+- **Unit and integration (developers):** vote rules, ranking and dates. Errors are cheapest to catch here, so I review the cases.
+- **API:** permissions, vote integrity, contracts. Failures are easy to trace.
+- **E2E:** a few journeys that need a real browser.
+- **Manual:** new features, vote abuse, accessibility.
+- **Security:** permissions in the API tests. Headers and cookies were checked by hand; I would automate that next.
 
 ## Release rules
 
-- **Each pull request:** type check, API and E2E tests on a preview environment. A failure blocks the merge.
-- **After deployment:** a read-only smoke test, plus alerts on errors, vote volume and login failures.
-- **Regression:** every serious bug gets a test at the lowest level that can catch it.
-- **Flaky tests:** fixed or removed within a week.
-
-## What I would measure
-
-Production defects by severity, time to detect them, flaky-test rate and pipeline duration. Not a coverage percentage, because it rewards easy tests.
+- **Pull request:** type check, API tests and the vote, login and discovery E2E tests block the merge. The rest run nightly.
+- **Voting, ranking or login changes:** I review them first, and we agree how to roll back.
+- **After deployment:** a read-only smoke test, plus alerts on errors, login failures and votes saved by the server. Not vote clicks: signed-out clicks are tracked as votes too (BUG-2).
+- **Regression:** each serious bug gets a test at the lowest level that catches it. A flaky test stops blocking that day and is fixed or deleted within a week.
+- **Measures:** serious defects found by users, time to detect them, and how often a red build was a false alarm.
 
 ## Not covered at first
 
-Ads, newsletters, forums and older browsers: failures there are visible and reversible. Load testing needs its own environment, never production.
+Forums and older browsers, until usage data says otherwise. Ads and newsletters get a short manual check when they change: ads bring revenue, and a sent email cannot be recalled. Load tests wait for their own environment.
+
+**To confirm first:** staging and preview environments, developer-owned unit tests, and access to vote data.
