@@ -43,7 +43,7 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 
 **Chrome runs with a window, not headless.** Cloudflare returned a 403 challenge to every headless browser I tried, and let a normal Chrome window through. I did not use stealth plugins or disguise the browser, because getting around bot protection is outside ethical bounds. In CI, Chrome runs on a virtual display (Xvfb), so no screen is needed. If we owned this product, I would run headless against staging or have the CI runner allowlisted; `HEADLESS=1` is ready for that.
 
-**CI may still be blocked.** Cloudflare may challenge GitHub's IP addresses even with a normal Chrome window. When that happens, the tests fail with `BLOCKED BY CLOUDFLARE` instead of being skipped, so a blocked run never looks like a pass.
+**The E2E job is red in GitHub Actions, and I left it that way.** Cloudflare returns a 403 to GitHub's runners even with a normal Chrome window. The tests fail with `BLOCKED BY CLOUDFLARE` instead of being skipped, so a blocked run never looks like a pass. All 8 scenarios pass on a normal home connection (macOS, Chrome).
 
 **The tests cannot change real data.** The voting test blocks any vote request in the browser before it can leave, then checks that none was attempted.
 
@@ -59,7 +59,7 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 
 ## CI
 
-[The workflow](.github/workflows/ci.yml) runs both suites as separate jobs. Add `PRODUCT_HUNT_TOKEN` as a repository secret first. The Playwright report is uploaded on every run.
+[The workflow](.github/workflows/ci.yml) runs both suites as separate jobs. Add `PRODUCT_HUNT_TOKEN` as a repository secret first. The Playwright report is uploaded on every run. The E2E job is currently blocked by Cloudflare, as explained above.
 
 ## With more time
 
