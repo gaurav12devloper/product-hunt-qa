@@ -1,0 +1,18 @@
+{
+  "name": "product-hunt-qa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "bun run typecheck && bun run test:api && bun run test:e2e",
+    "test:api": "bun test tests/api",
+    "test:e2e": "playwright test",
+    "test:e2e:headless": "HEADLESS=1 playwright test",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/bun": "^1.5.0",
+    "typescript": "^7.1.2"
+  }
+}
