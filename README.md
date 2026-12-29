@@ -37,7 +37,7 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 1. **Impossible dates return real pages.** `/leaderboard/daily/2026/13/45` returns 200 and shows "February 14, 2027".
 2. **A signed-out vote shows a false count.** The number goes up and stays up, although no vote is sent.
 3. **The API docs link to a dead API Explorer**, which may be open to takeover.
-4. **The API silently returns 20 posts when asked for 100**, and its published schema is out of date.
+4. **The API's published schema is out of date**, so clients generated from it fail. The API also returns 20 posts when asked for 100, without saying so.
 5. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
 
 ## Architecture decisions

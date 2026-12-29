@@ -13,7 +13,7 @@
 | BUG-3 | Vote button and sign-up prompt are unclear to screen readers | Accessibility | Medium |
 | BUG-4 | API error formats are inconsistent | API contract | Low |
 | BUG-5 | API documentation links to a dead API Explorer | Docs, security | Medium |
-| BUG-6 | API silently changes or ignores invalid page sizes | API contract | Medium |
+| BUG-6 | API silently changes or ignores invalid page sizes (possible bug) | API contract | Low |
 | BUG-7 | Published API schema does not match the live API | Docs, API contract | Medium |
 | SEC-1 | No Content-Security-Policy on the pages checked | Security | Medium |
 | SEC-2 | `csrf_token` and `visitor_id` cookies lack `Secure` | Security | Low |
@@ -42,7 +42,7 @@
 ### BUG-2: Signed-out vote shows a false count and is tracked as a vote
 **Steps:** signed out, open `/leaderboard/daily/2026/12/1`, click the first vote button, then dismiss the prompt with Escape.
 **Expected:** the count stays at 383.
-**Actual:** the count becomes 384 behind the "Sign up to vote" prompt, and stays 384 after dismissal.
+**Actual:** the count becomes 384 behind the "Sign up to vote" prompt, and stays 384 after dismissal. Refreshing the page restores the real count.
 **What is not wrong:** no vote request reaches the server, so rankings are safe.
 **Impact:** the visitor may believe the vote counted. On the homepage, the same click also triggered an analytics event named `vote`, so vote metrics may include people who never voted. Whether reporting filters these out needs checking with the data team.
 **Suggested fix:** check sign-in before updating the count, and track this as `vote_attempt`.
@@ -71,15 +71,26 @@ The 401 response also omits the rate-limit headers that the documentation says a
 **Suggested fix:** remove the link today, then reclaim the name or retire it.
 
 ### BUG-6: API silently changes or ignores invalid page sizes
+**Status:** possible bug, to be confirmed with the API team. A page limit is normal and probably intentional. The problem is that the API does not tell the client when it changes or ignores the requested value.
 
-| Query | Expected | Actual |
+**Steps:** with a valid token, send this query to `/v2/api/graphql`, then repeat it with the other values below.
+
+```graphql
+{ posts(first: 100) { edges { node { id } } pageInfo { hasNextPage } } }
+```
+
+| Requested | Expected | Actual (all HTTP 200) |
 |---|---|---|
-| `posts(first: 100)` | 100 posts, or an error stating the limit | 20 posts, no error |
-| `posts(first: -1)` | An error | Empty list, no error |
+| `first: 20` | 20 posts | 20 posts |
+| `first: 21` | 21 posts, or an error stating the limit | 20 posts, no error |
+| `first: 100` | 100 posts, or an error stating the limit | 20 posts, no error |
+| `first: -1` | An error, because the value is invalid | Empty list, no error |
 
-`hasNextPage` is correctly `true` in the first case, but the published schema does not mention a limit.
+**Why it may be a bug:** the response gives no error or warning, and the description of `first` in the schema says only "Returns the first _n_ elements from the list", with no maximum. A negative value can never be valid, yet it is accepted.
+**Why it may be intended:** a limit protects the server, and `hasNextPage` is correctly `true`, so a careful client can see that more posts exist.
 **Impact:** an integration that asks for 100 posts and does not check `hasNextPage` loses 80 of them without noticing.
-**Suggested fix:** return an error for negative values, and document the limit of 20.
+**Severity:** Low, because no data is wrong and paging still returns the remaining posts.
+**Suggested fix:** state the limit in the schema, and return an error for values above it and for negative values.
 
 ### BUG-7: Published API schema does not match the live API
 **Compared:** `schema.graphql` in the `producthunt/producthunt-api` GitHub repository (last push August 2024) with live introspection.
