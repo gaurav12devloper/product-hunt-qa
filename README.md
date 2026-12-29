@@ -37,7 +37,8 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 1. **Impossible dates return real pages.** `/leaderboard/daily/2026/13/45` returns 200 and shows "February 14, 2027".
 2. **A signed-out vote shows a false count.** The number goes up and stays up, although no vote is sent.
 3. **The API docs link to a dead API Explorer**, which may be open to takeover.
-4. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
+4. **The API silently returns 20 posts when asked for 100**, and its published schema is out of date.
+5. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
 
 ## Architecture decisions
 
@@ -65,7 +66,7 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 
 - Signed-in journeys in staging: vote, undo a vote, comment, submit a launch.
 - API permission tests: a public-scope token must not read private data or write.
-- Generate API types from the schema, and alert when the schema changes.
+- Generate API types from live introspection, and alert when the schema changes.
 - Automated accessibility checks with axe on the main pages.
 - Mobile viewport, Firefox and WebKit runs.
 - A scheduled production smoke test that alerts the team.

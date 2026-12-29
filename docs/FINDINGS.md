@@ -1,10 +1,10 @@
 # Exploratory testing and security findings
 
-**Tested:** 29 December 2026, production, signed out, Chrome on macOS, plus the public API without a token.
+**Tested:** 29 December 2026, production, signed out, Chrome on macOS, plus the GraphQL API without a token and with a developer token (read-only queries).
 
 **Limits I kept to:** low request volume, no account created, no forms submitted, no attempt to get around bot protection, no load or brute-force testing. One harmless script-injection string was typed into search; Cloudflare blocked it and I stopped there.
 
-**Not tested:** signed-in features, and API behaviour behind a valid token.
+**Not tested:** signed-in features on the website, API writes, OAuth flows, and what happens when the API rate limit is reached.
 
 | ID | Finding | Type | Severity |
 |---|---|---|---|
@@ -13,10 +13,13 @@
 | BUG-3 | Vote button and sign-up prompt are unclear to screen readers | Accessibility | Medium |
 | BUG-4 | API error formats are inconsistent | API contract | Low |
 | BUG-5 | API documentation links to a dead API Explorer | Docs, security | Medium |
+| BUG-6 | API silently changes or ignores invalid page sizes | API contract | Medium |
+| BUG-7 | Published API schema does not match the live API | Docs, API contract | Medium |
 | SEC-1 | No Content-Security-Policy on the pages checked | Security | Medium |
 | SEC-2 | `csrf_token` and `visitor_id` cookies lack `Secure` | Security | Low |
 | SEC-3 | HSTS asks for preload but does not qualify | Security | Low |
 | SEC-4 | No `security.txt` | Security | Low |
+| SEC-5 | Redacted commenter can still be identified | Privacy | Low |
 
 ## Bugs
 
@@ -32,6 +35,7 @@
 | `2026/0/1` | January 1, 2026 |
 
 **Impact:** none of these pages has a `noindex` tag, and the first names itself as the canonical URL. Search engines can therefore index many wrong or duplicate pages.
+**Compare:** the API handles this correctly. `postedAfter: "2026-13-45"` returns a clear error.
 **Suggested fix:** return 404 when the date does not exist.
 **Automated:** `tests/e2e/routing.spec.ts`, marked as a known failure.
 
@@ -66,6 +70,25 @@ The 401 response also omits the rate-limit headers that the documentation says a
 **Security angle:** if the provider lets someone else register that unused name, they could host a fake explorer that official documentation links to, and collect developer tokens. I did not test whether the name can be registered.
 **Suggested fix:** remove the link today, then reclaim the name or retire it.
 
+### BUG-6: API silently changes or ignores invalid page sizes
+
+| Query | Expected | Actual |
+|---|---|---|
+| `posts(first: 100)` | 100 posts, or an error stating the limit | 20 posts, no error |
+| `posts(first: -1)` | An error | Empty list, no error |
+
+`hasNextPage` is correctly `true` in the first case, but the published schema does not mention a limit.
+**Impact:** an integration that asks for 100 posts and does not check `hasNextPage` loses 80 of them without noticing.
+**Suggested fix:** return an error for negative values, and document the limit of 20.
+
+### BUG-7: Published API schema does not match the live API
+**Compared:** `schema.graphql` in the `producthunt/producthunt-api` GitHub repository (last push August 2024) with live introspection.
+- **Published but gone:** `Post.votes`, `User.followers`, `User.following`, all goal and maker-group queries, and six of the eight mutations.
+- **Live but not published:** `Post.dailyRank`, `Post.reviewsCount`, `User.followersCount` and others.
+
+**Impact:** a client generated from the published schema fails when it queries the removed fields.
+**Suggested fix:** publish the schema automatically from CI on each release.
+
 ## Security observations
 
 These are gaps in defence, not working exploits.
@@ -75,8 +98,12 @@ These are gaps in defence, not working exploits.
 - **SEC-3, HSTS.** The header has `max-age=2592000` (30 days) with `preload`. The preload list requires at least one year (31536000).
 - **SEC-4, `security.txt`.** `/.well-known/security.txt` returns 404, so researchers have no clear route for reporting problems.
 
+- **SEC-5, redaction can be undone.** For the most-voted post, the API hides the commenter's name but still returns their `userId`. The same ID appears in that post's `makers` list with the name visible. Decide whether the ID should be hidden too. I checked one post and did not try to identify anyone.
+
 ## What works well
 
+- Vote counts matched between the website and the API for the three launches I compared from 1 December 2026.
+- An unknown field, a malformed date and an invalid cursor each return a clear GraphQL error.
 - The API rejects missing tokens, invalid tokens and unauthenticated mutations with 401 and returns no data.
 - The API allows any origin (`Access-Control-Allow-Origin: *`). This is reasonable, because it uses bearer tokens and does not allow credentials.
 - The session cookie has `Secure`, `HttpOnly` and `SameSite=Lax`.
