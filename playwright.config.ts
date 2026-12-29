@@ -12,7 +12,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'https://www.producthunt.com',
+    baseURL: process.env.PRODUCT_HUNT_WEB_URL ?? 'https://www.producthunt.com',
     testIdAttribute: 'data-test', // Product Hunt uses data-test, not data-testid.
     channel: 'chrome',
     // Cloudflare challenges headless browsers on this site, so the default is a

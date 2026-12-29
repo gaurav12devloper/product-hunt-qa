@@ -22,7 +22,7 @@ describe.skipIf(!TOKEN)('Posts API (needs PRODUCT_HUNT_TOKEN)', () => {
   });
 
   test('cursor pagination returns a different second page', async () => {
-    // Most-voted posts are old, so new launches cannot shift the pages mid-test.
+    // Sorted by votes, so a launch published mid-test (few votes) does not shift the pages.
     const first = await gqlOk<PostsPage>(POSTS, { first: 3, order: 'VOTES' });
     expect(first.data.posts.pageInfo.hasNextPage).toBe(true);
 

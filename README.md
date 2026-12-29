@@ -28,7 +28,7 @@ Create a free developer token in the [API dashboard](https://www.producthunt.com
 | `bun run report` | Opens the last E2E report |
 | `bun run test` | Type check and both suites |
 
-In the E2E output, "an impossible calendar date is rejected" shows a ✘ but counts as passed. It is a known bug (BUG-1), marked as an expected failure.
+In the E2E output, "an impossible calendar date is rejected" shows a ✘ but counts as passed. It is a known bug (BUG-1), marked as an expected failure. Any other wrong response, such as a 500, fails the test.
 
 ## Summary of findings
 
@@ -42,11 +42,11 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 
 ## Architecture decisions
 
-**Chrome runs with a window, not headless.** Cloudflare returned a 403 challenge to every headless browser I tried, and let a normal Chrome window through. I did not use stealth plugins or disguise the browser, because getting around bot protection is outside ethical bounds. In CI, Chrome runs on a virtual display (Xvfb), so no screen is needed. If we owned this product, I would run headless against staging or have the CI runner allowlisted; `HEADLESS=1` is ready for that.
+**Chrome runs with a window, not headless.** Cloudflare returned a 403 challenge to every headless browser I tried, and let a normal Chrome window through. I did not use stealth plugins or disguise the browser, because getting around bot protection is outside ethical bounds. In CI, Chrome runs on a virtual display (Xvfb), so no screen is needed. If we owned this product, I would run headless against staging or have the CI runner allowlisted; set `PRODUCT_HUNT_WEB_URL` and `HEADLESS=1` for that. I had no staging environment to try it on.
 
 **The E2E job is red in GitHub Actions, and I left it that way.** Cloudflare returns a 403 to GitHub's runners even with a normal Chrome window. The tests fail with `BLOCKED BY CLOUDFLARE` instead of being skipped, so a blocked run never looks like a pass. All 8 scenarios pass on a normal home connection (macOS, Chrome).
 
-**The tests cannot change real data.** The voting test blocks any vote request in the browser before it can leave, then checks that none was attempted.
+**The tests do not change votes or accounts.** The voting test blocks any vote request in the browser before it can leave, then checks that none was attempted. The one API mutation is sent without a token, so it is rejected. Page visits still trigger the site's own analytics, like any visitor's.
 
 **No fixed waits.** Tests wait for visible results. Two of them retry the first click, because the page can appear before its buttons respond.
 

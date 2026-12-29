@@ -17,6 +17,18 @@ export type ApiResult<T> = {
   errors: ApiError[];
 };
 
+type Body<T> = { data?: T | null; errors?: ApiError[] };
+
+/** The API answers some failures with HTML or an empty body, so report the status, not a parse error. */
+function parseBody<T>(text: string, response: Response): Body<T> {
+  try {
+    return JSON.parse(text) as Body<T>;
+  } catch {
+    const type = response.headers.get('content-type') ?? 'no content type';
+    throw new Error(`Expected JSON but got HTTP ${response.status} (${type}): ${text.slice(0, 200)}`);
+  }
+}
+
 /** Send one GraphQL request. Pass `token: null` to send it without credentials. */
 export async function gql<T>(
   query: string,
@@ -33,7 +45,7 @@ export async function gql<T>(
     body: JSON.stringify({ query, variables: options.variables }),
     signal: AbortSignal.timeout(10_000),
   });
-  const body = (await response.json()) as { data?: T | null; errors?: ApiError[] };
+  const body = parseBody<T>(await response.text(), response);
   return {
     status: response.status,
     headers: response.headers,

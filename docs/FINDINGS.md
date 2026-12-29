@@ -1,10 +1,10 @@
 # Exploratory testing and security findings
 
-**Tested:** 29 December 2026, production, signed out, Chrome on macOS, plus the GraphQL API without a token and with a developer token (read-only queries).
+**Tested:** 29 December 2026, production, signed out, Chrome on macOS, plus the GraphQL API without a token and with a developer token. Token requests were read-only; one mutation was sent without a token to confirm that it is rejected.
 
-**Limits I kept to:** low request volume, no account created, no forms submitted, no attempt to get around bot protection, no load or brute-force testing. One harmless script-injection string was typed into search; Cloudflare blocked it and I stopped there.
+**Limits I kept to:** low request volume, website tested signed out, no website forms submitted while testing, no attempt to get around bot protection, no load or brute-force testing. One harmless script-injection string was typed into search; Cloudflare blocked it and I stopped there.
 
-**Not tested:** signed-in features on the website, API writes, OAuth flows, and what happens when the API rate limit is reached.
+**Not tested:** signed-in features on the website, API writes with a token, expired tokens, token scopes, OAuth flows, and what happens when the API rate limit is reached.
 
 | ID | Finding | Type | Severity |
 |---|---|---|---|
@@ -98,7 +98,7 @@ These are gaps in defence, not working exploits.
 - **SEC-3, HSTS.** The header has `max-age=2592000` (30 days) with `preload`. The preload list requires at least one year (31536000).
 - **SEC-4, `security.txt`.** `/.well-known/security.txt` returns 404, so researchers have no clear route for reporting problems.
 
-- **SEC-5, redaction can be undone.** For the most-voted post, the API hides the commenter's name but still returns their `userId`. The same ID appears in that post's `makers` list with the name visible. Decide whether the ID should be hidden too. I checked one post and did not try to identify anyone.
+- **SEC-5, redaction can be undone.** For the first post returned by `order: VOTES`, the API hides the commenter's name but still returns their `userId`. The same ID appears in that post's `makers` list with the name visible. Decide whether the ID should be hidden too. I checked one post and did not try to identify anyone.
 
 ## What works well
 
