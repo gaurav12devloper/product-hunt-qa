@@ -5,12 +5,20 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite to run
+        type: choice
+        options: [all, api, e2e]
+        default: all
 
 permissions:
   contents: read
 
 jobs:
   api:
+    # The input is empty on pushes and pull requests, so both jobs run there.
+    if: inputs.suite != 'e2e'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -23,6 +31,7 @@ jobs:
           PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
 
   e2e:
+    if: inputs.suite != 'api'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

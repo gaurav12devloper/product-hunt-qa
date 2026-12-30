@@ -60,7 +60,7 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 
 ## CI
 
-[The workflow](.github/workflows/ci.yml) runs both suites as separate jobs. Add `PRODUCT_HUNT_TOKEN` as a repository secret first. The Playwright report is uploaded on every run. The E2E job is currently blocked by Cloudflare, as explained above.
+[The workflow](.github/workflows/ci.yml) runs both suites as separate jobs. To run only one, choose it under **Run workflow** in the Actions tab. Add `PRODUCT_HUNT_TOKEN` as a repository secret first. The Playwright report is uploaded on every run. The E2E job is currently blocked by Cloudflare, as explained above.
 
 ## With more time
 
