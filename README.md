@@ -37,9 +37,8 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 
 1. **Impossible dates return real pages.** `/leaderboard/daily/2026/13/45` returns 200 and shows "February 14, 2027".
 2. **The API docs link to a dead API Explorer**, which may be open to takeover.
-3. **The API's published schema and reference are out of date**, so clients built from them fail.
-4. **Some invalid cursors return the first page again** instead of an error, so an integration can import duplicates without noticing.
-5. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
+3. **Some invalid cursors return the first page again** instead of an error, so an integration can import duplicates without noticing.
+4. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
 
 ## Architecture decisions
 
