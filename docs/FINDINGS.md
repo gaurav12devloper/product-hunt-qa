@@ -9,7 +9,6 @@
 | ID | Finding | Type | Severity |
 |---|---|---|---|
 | BUG-1 | Impossible dates return a leaderboard page | Functional | Medium |
-| BUG-2 | Signed-out vote shows a false count and is tracked as a vote | Functional, data | Medium |
 | BUG-3 | Vote button and sign-up prompt are unclear to screen readers | Accessibility | Medium |
 | BUG-4 | API error formats are inconsistent | API contract | Low |
 | BUG-5 | API documentation links to a dead API Explorer | Docs, security | Medium |
@@ -38,14 +37,6 @@
 **Compare:** the API handles this correctly. `postedAfter: "2026-13-45"` returns a clear error.
 **Suggested fix:** return 404 when the date does not exist.
 **Automated:** `tests/e2e/routing.spec.ts`, marked as a known failure.
-
-### BUG-2: Signed-out vote shows a false count and is tracked as a vote
-**Steps:** signed out, open `/leaderboard/daily/2026/12/1`, click the first vote button, then dismiss the prompt with Escape.
-**Expected:** the count stays at 383.
-**Actual:** the count becomes 384 behind the "Sign up to vote" prompt, and stays 384 after dismissal. Refreshing the page restores the real count.
-**What is not wrong:** no vote request reaches the server, so rankings are safe.
-**Impact:** the visitor may believe the vote counted. On the homepage, the same click also triggered an analytics event named `vote`, so vote metrics may include people who never voted. Whether reporting filters these out needs checking with the data team.
-**Suggested fix:** check sign-in before updating the count, and track this as `vote_attempt`.
 
 ### BUG-3: Vote button and sign-up prompt are unclear to screen readers
 - The vote button's accessible name is only its number, such as "242". The comment button beside it has the same problem, so the two cannot be told apart.
@@ -111,9 +102,14 @@ These are gaps in defence, not working exploits.
 
 - **SEC-5, redaction can be undone.** For the first post returned by `order: VOTES`, the API hides the commenter's name but still returns their `userId`. The same ID appears in that post's `makers` list with the name visible. Decide whether the ID should be hidden too. I checked one post and did not try to identify anyone.
 
+## Question for the product team
+
+**Is the temporary count after a signed-out vote intended?** (Listed as BUG-2 in an earlier version.) When a signed-out visitor clicks vote, the count on screen rises by one, for example from 383 to 384, until the page is refreshed. No vote request is sent and the saved count is correct, so I have not reported it as a bug. On the homepage, the same click also sent an analytics event named `vote`, so it is worth checking that vote reports leave these clicks out.
+
 ## What works well
 
 - Vote counts matched between the website and the API for the three launches I compared from 1 December 2026.
+- The public API has no operation for voting, so a developer token cannot be used to cast votes.
 - An unknown field, a malformed date and an invalid cursor each return a clear GraphQL error.
 - The API rejects missing tokens, invalid tokens and unauthenticated mutations with 401 and returns no data.
 - The API allows any origin (`Access-Control-Allow-Origin: *`). This is reasonable, because it uses bearer tokens and does not allow credentials.

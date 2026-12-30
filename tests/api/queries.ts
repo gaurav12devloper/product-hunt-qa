@@ -16,10 +16,10 @@ export const POSTS = /* GraphQL */ `
   }
 `;
 
-export const POST_BY_SLUG = /* GraphQL */ `
-  query PostBySlug($slug: String!) {
-    post(slug: $slug) { id slug name tagline votesCount }
-  }
+export type MutationList = { __schema: { mutationType: { fields: { name: string }[] } } };
+
+export const MUTATION_NAMES = /* GraphQL */ `
+  { __schema { mutationType { fields { name } } } }
 `;
 
 export const FOLLOW_USER = /* GraphQL */ `

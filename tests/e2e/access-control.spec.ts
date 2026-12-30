@@ -30,7 +30,7 @@ test.describe('Signed-out access control', () => {
     await expect(page.getByTestId('login-with-github')).toBeVisible();
     expect(voteRequests).toEqual([]);
 
-    // The count on screen goes up by one (docs/FINDINGS.md, BUG-2). A reload shows the server's count.
+    // The click raises the count on screen until the page reloads. The reload shows the saved count.
     await page.reload({ waitUntil: 'domcontentloaded' });
     await expect(voteButton).toHaveText(votesBefore);
   });

@@ -25,7 +25,7 @@
 
 - **Pull request:** type check, API tests and the vote, login and discovery E2E tests block the merge. The rest run nightly.
 - **Voting, ranking or login changes:** I review them first, and we agree how to roll back.
-- **After deployment:** a read-only smoke test, plus alerts on errors, login failures and votes saved by the server. Not vote clicks: signed-out clicks are tracked as votes too (BUG-2).
+- **After deployment:** a read-only smoke test, plus alerts on errors, login failures and votes saved by the server. Not vote clicks: signed-out clicks are tracked as votes too.
 - **Regression:** each serious bug gets a test at the lowest level that catches it. A flaky test stops blocking that day and is fixed or deleted within a week.
 - **Measures:** serious defects found by users, time to detect them, and how often a red build was a false alarm.
 

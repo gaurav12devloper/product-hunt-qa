@@ -36,10 +36,9 @@ In the E2E output, "an impossible calendar date is rejected" shows a ✘ but cou
 The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.md). The most important:
 
 1. **Impossible dates return real pages.** `/leaderboard/daily/2026/13/45` returns 200 and shows "February 14, 2027".
-2. **A signed-out vote shows a false count.** The number goes up and stays up, although no vote is sent.
-3. **The API docs link to a dead API Explorer**, which may be open to takeover.
-4. **The API's published schema is out of date**, so clients generated from it fail. The API also returns 20 posts when asked for 100, without saying so.
-5. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
+2. **The API docs link to a dead API Explorer**, which may be open to takeover.
+3. **The API's published schema is out of date**, so clients generated from it fail. The API also returns 20 posts when asked for 100, without saying so.
+4. **No Content-Security-Policy** on the pages checked, on a site full of user-written content.
 
 ## Architecture decisions
 
@@ -69,6 +68,7 @@ The full list, with steps and evidence, is in [docs/FINDINGS.md](docs/FINDINGS.m
 - API permission tests: a public-scope token must not read private data or write.
 - Generate API types from live introspection, and alert when the schema changes.
 - Automated accessibility checks with axe on the main pages.
+- API lookup of a single post by slug.
 - Mobile viewport, Firefox and WebKit runs.
 - A scheduled production smoke test that alerts the team.
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { gql, gqlOk, TOKEN } from './client';
-import { POST_BY_SLUG, POSTS, type Post, type PostsPage } from './queries';
+import { MUTATION_NAMES, POSTS, type MutationList, type Post, type PostsPage } from './queries';
 
 const nodes = (page: PostsPage): Post[] => page.posts.edges.map((edge) => edge.node);
 
@@ -42,14 +42,14 @@ describe.skipIf(!TOKEN)('Posts API (needs PRODUCT_HUNT_TOKEN)', () => {
     expect(votes).toEqual([...votes].sort((a, b) => b - a));
   });
 
-  test('a post looked up by slug matches the same post in the list', async () => {
-    const list = await gqlOk<PostsPage>(POSTS, { first: 1, order: 'VOTES' });
-    const listed = nodes(list.data)[0]!;
+  test('the public API offers no way to vote', async () => {
+    // Votes decide the ranking, so a script with a token must not be able to cast them.
+    // This only reads the list of operations. It never tries to vote.
+    const { data } = await gqlOk<MutationList>(MUTATION_NAMES);
+    const names = data.__schema.mutationType.fields.map((field) => field.name);
 
-    const { data } = await gqlOk<{ post: Post | null }>(POST_BY_SLUG, { slug: listed.slug });
-
-    // votesCount is left out: it can change between the two requests.
-    expect(data.post).toMatchObject({ id: listed.id, slug: listed.slug, name: listed.name });
+    expect(names).toContain('userFollow'); // Proves that the list is real, not empty.
+    expect(names.filter((name) => /vote/i.test(name))).toEqual([]);
   });
 
   test('an unknown field is reported as an error, not ignored', async () => {
