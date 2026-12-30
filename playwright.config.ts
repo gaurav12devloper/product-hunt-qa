@@ -12,7 +12,7 @@ export default defineConfig({
   workers: 1,
   timeout: 30_000,
   expect: { timeout: 10_000 },
-  reporter: isCI ? [['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
+  reporter: isCI ? [['list'], ['github'], ['html', { open: 'never' }]] : [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.PRODUCT_HUNT_WEB_URL ?? 'https://www.producthunt.com',
     testIdAttribute: 'data-test', // Product Hunt uses data-test, not data-testid.

@@ -26,9 +26,13 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
-      - run: bun run test:api
+      - run: bun run test:api 2>&1 | tee "$RUNNER_TEMP/tests.log"
+        shell: bash # Turns on pipefail, so that a failed test still fails the job.
         env:
           PRODUCT_HUNT_TOKEN: ${{ secrets.PRODUCT_HUNT_TOKEN }}
+      - name: List each test on the run page
+        if: ${{ !cancelled() }}
+        run: bash .github/summary.sh "API tests" "$RUNNER_TEMP/tests.log" >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     if: inputs.suite != 'api'
@@ -39,7 +43,11 @@ jobs:
       - uses: oven-sh/setup-bun@v2
       - run: bun install --frozen-lockfile
       # Google Chrome is preinstalled on ubuntu-latest.
-      - run: bun run test:e2e
+      - run: bun run test:e2e 2>&1 | tee "$RUNNER_TEMP/tests.log"
+        shell: bash
+      - name: List each test on the run page
+        if: ${{ !cancelled() }}
+        run: bash .github/summary.sh "E2E tests" "$RUNNER_TEMP/tests.log" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
