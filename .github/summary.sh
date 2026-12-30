@@ -13,7 +13,9 @@ echo "$log" | grep -v 'retry #' | sed -nE \
   -e 's/^\(skip\) (.*)$/| ⚪ Skipped | \1 |/p' \
   -e 's/^ *✓ +[0-9]+ [^›]*› (.*) \([^)]*\)$/| ✅ Pass | \1 |/p' \
   -e 's/^ *✘ +[0-9]+ [^›]*› (.*) \([^)]*\)$/| ❌ Fail | \1 |/p' |
-  sed -E '/impossible calendar date/s/❌ Fail/❌ Fail (known bug BUG-1, unless blocked)/'
+  sed -E '/impossible calendar date/s/❌ Fail/❌ Fail (known bug BUG-1, unless blocked)/' |
+  # Bun may run the files in any order: list authentication first, as the highest risk.
+  awk '/API authentication/ { print; next } { rest = rest $0 "\n" } END { printf "%s", rest }'
 echo
 
 if echo "$log" | grep -q 'Error: BLOCKED BY CLOUDFLARE'; then
