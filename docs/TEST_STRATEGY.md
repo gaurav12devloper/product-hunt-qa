@@ -1,36 +1,35 @@
 # Test strategy: Product Hunt
 
-**Product Hunt's most important value is trust in its ranking.** If people stop believing the votes, makers have less reason to launch. As the only QA engineer, I test first where a failure would break that trust.
+**What matters most is trust in the ranking.** If people stop believing the votes, makers have less reason to launch. As the only QA engineer, I start where a failure would break that trust.
 
-## Priorities
+## What matters, and why
 
-| # | Risk | Automated now | Next step |
-|---|---|---|---|
-| 1 | Votes or ranking are wrong or manipulated | Signed-out click sends no vote | Staging: one vote per account, undo, rank order |
-| 2 | Someone reads or changes what they should not | API rejects missing and invalid tokens | Token scopes, editing another maker's launch |
-| 3 | Visitors cannot find or open launches | Homepage, leaderboard, search | Mobile viewport |
-| 4 | Makers cannot launch | Submission requires login | Submit and edit in staging |
-| 5 | API changes break other apps | Response shape, paging, sorting | Page-size limits, schema comparison |
-| 6 | Bad URLs show wrong pages | Unknown product, impossible date | More dates in unit tests |
+| # | What matters | Why | Automated now | Next |
+|---|---|---|---|---|
+| 1 | Votes and ranking are honest | Fake votes make the ranking worthless | Signed-out click sends no vote; API has no way to vote | Staging: one vote per account, undo |
+| 2 | Data access is controlled | A leak or an unwanted edit is hard to undo | API rejects missing and invalid tokens | Token scopes, edit rights |
+| 3 | Visitors can find and open launches | A launch nobody can find gets no votes | Homepage, leaderboard, search | Mobile viewport |
+| 4 | Makers can submit a launch | Without new launches there is nothing to rank | Submission requires login | Submit and edit in staging |
+| 5 | The API stays stable | Other apps depend on it | Response shape, paging, sorting | Page-size limits, invalid cursors |
+| 6 | Bad URLs fail clearly | Wrong pages mislead people | Unknown product, impossible date | More dates in unit tests |
 
-## Where each check belongs
+## How I would test it: cheapest level first
 
-- **Unit and integration (developers):** vote rules, ranking and dates. Errors are cheapest to catch here, so I review the cases.
-- **API:** permissions, vote integrity, contracts. Failures are easy to trace.
-- **E2E:** a few journeys that need a real browser.
-- **Manual:** new features, vote abuse, accessibility.
-- **Security:** permissions in the API tests. Headers and cookies were checked by hand; I would automate that next.
+- **Unit tests (developers):** vote rules, ranking and dates. I review the cases.
+- **API tests:** permissions, vote integrity and response shape. They are fast, and failures are easy to trace.
+- **E2E tests:** only the few journeys that need a real browser, because they are slow to run and maintain.
+- **By hand:** new features, vote abuse, accessibility, security headers and cookies.
 
-## Release rules
+## How I would protect releases
 
-- **Pull request:** type check, API tests and the vote, login and discovery E2E tests block the merge. The rest run nightly.
-- **Voting, ranking or login changes:** I review them first, and we agree how to roll back.
-- **After deployment:** a read-only smoke test, plus alerts on errors, login failures and votes saved by the server. Not vote clicks: signed-out clicks are tracked as votes too.
-- **Regression:** each serious bug gets a test at the lowest level that catches it. A flaky test stops blocking that day and is fixed or deleted within a week.
-- **Measures:** serious defects found by users, time to detect them, and how often a red build was a false alarm.
+- **Before merge:** type check, API tests, and the vote, login and discovery E2E tests. The rest run nightly.
+- **After deployment:** a read-only smoke test, plus alerts on errors, login failures and saved votes.
+- **Upkeep:** each serious bug gets a test. A flaky test is fixed or deleted within a week.
+- **Is it working?** I would track serious bugs found by users, time to detect them, and false alarms.
 
-## Not covered at first
+## What I would leave out at first, and why
 
-Forums and older browsers, until usage data says otherwise. Ads and newsletters get a short manual check when they change: ads bring revenue, and a sent email cannot be recalled. Load tests wait for their own environment.
+- **Forums, older browsers and load tests:** lower risk, until usage data says otherwise.
+- **Ads and newsletters:** a quick manual check when they change. Voting matters more for my limited time.
 
-**To confirm first:** staging and preview environments, developer-owned unit tests, and access to vote data.
+**To confirm first:** staging environment, existing unit tests, access to vote data.
