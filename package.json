@@ -6,8 +6,8 @@
     "test": "bun run typecheck && bun run test:api && bun run test:e2e",
     "test:api": "bun test tests/api",
     "test:e2e": "playwright test",
-    "test:e2e:attended": "ATTENDED=1 playwright test --workers=1",
-    "test:e2e:headless": "HEADLESS=1 playwright test",
+    "test:e2e:headed": "HEADED=1 playwright test",
+    "test:e2e:attended": "HEADED=1 ATTENDED=1 playwright test",
     "report": "playwright show-report",
     "typecheck": "tsc --noEmit"
   },
